@@ -139,26 +139,7 @@ async function searchTodos(keyword) {
   return todos.filter(todo => todo.title.toLowerCase().includes(normalizedKeyword));
 }
 
-// ============================================================
-// BONUS: Luu/doc tu file JSON
-// ============================================================
 
-async function saveTodos() {
-  await fs.writeFile(DATA_FILE, JSON.stringify(todos, null, 2), "utf-8");
-}
-
-async function loadTodos() {
-  try {
-    const data = await fs.readFile(DATA_FILE, "utf-8");
-    const savedTodos = JSON.parse(data);
-
-    todos = Array.isArray(savedTodos) ? savedTodos : [];
-    nextId = todos.length > 0 ? Math.max(...todos.map(todo => Number(todo.id) || 0)) + 1 : 1;
-  } catch {
-    todos = [];
-    nextId = 1;
-  }
-}
 
 // ============================================================
 // Display helper
@@ -239,3 +220,23 @@ async function main() {
 }
 
 main().catch(console.error);
+// ============================================================
+// BONUS: Luu/doc tu file JSON
+// ============================================================
+
+async function saveTodos() {
+  await fs.writeFile(DATA_FILE, JSON.stringify(todos, null, 2), "utf-8");
+}
+
+async function loadTodos() {
+  try {
+    const data = await fs.readFile(DATA_FILE, "utf-8");
+    const savedTodos = JSON.parse(data);
+
+    todos = Array.isArray(savedTodos) ? savedTodos : [];
+    nextId = todos.length > 0 ? Math.max(...todos.map(todo => Number(todo.id) || 0)) + 1 : 1;
+  } catch {
+    todos = [];
+    nextId = 1;
+  }
+}
