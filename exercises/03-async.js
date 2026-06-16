@@ -45,11 +45,21 @@ function readFileFake(filename, callback) {
 // TODO: Viết hàm readFilePromise(filename) dùng Promise thay vì callback
 function readFilePromise(filename) {
   // TODO: wrap readFileFake trong Promise
+  return new Promise((resolve, reject) => {
+    readFileFake(filename, (err, data) => {
+      if (err) {
+        reject(err); // Nếu có lỗi, chuyển trạng thái Promise thành reject
+      } else {
+        resolve(data); // Nếu thành công, chuyển trạng thái Promise thành resolve và trả về data
+      }
+    });
+  });
 }
 
 // Test:
-// readFilePromise("data.txt").then(content => console.log(content)); // "Content of data.txt"
-// readFilePromise("data.json").catch(err => console.error(err.message)); // "Only .txt files allowed"
+readFilePromise("data.txt").then(content => console.log(content)); // "Content of data.txt"
+readFilePromise("data.json").catch(err => console.error(err.message)); // "Only .txt files allowed"
+
 
 // ============================================================
 // Bài 3.2: Promise chain
@@ -59,16 +69,46 @@ function readFilePromise(filename) {
 // getUser(id) -> resolve với user object, reject nếu không tìm thấy
 function getUser(id) {
   // TODO
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const user = db.users.find(u => u.id === id);
+      if (user) {
+        resolve(user);
+      } else {
+        reject(new Error("Không tìm thấy User"));
+      }
+    }, 500);
+  });
 }
 
 // getTeam(teamId) -> resolve với team object, reject nếu không tìm thấy
 function getTeam(teamId) {
   // TODO
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const team = db.teams.find(t => t.id === teamId);
+      if (team) {
+        resolve(team);
+      } else {
+        reject(new Error("Không tìm thấy Team"));
+      }
+    }, 500);
+  });
 }
 
 // getManager(managerId) -> resolve với manager object, reject nếu không tìm thấy
 function getManager(managerId) {
   // TODO
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      const manager = db.managers.find(m => m.id === managerId);
+      if (manager) {
+        resolve(manager);
+      } else {
+        reject(new Error("Không tìm thấy Manager"));
+      }
+    }, 500);
+  });
 }
 
 // TODO: Dùng Promise chain để lấy thông tin manager của user id=1
@@ -77,6 +117,22 @@ function getManager(managerId) {
 //   .then(...)
 //   .then(manager => console.log("Manager:", manager))
 //   .catch(...)
+getUser(1)
+  // Bước 1: Lấy thông tin user thành công, dùng teamId để lấy team
+  .then(user => {
+    console.log("Đã tìm thấy User:", user.name);
+    return getTeam(user.teamId);
+  })
+  .then(team => {
+    console.log("Đã tìm thấy Team:", team.teamName);
+    return getManager(team.managerId); 
+  })
+  .then(manager => {
+    console.log("Manager cuối cùng:", manager);
+  })
+  .catch(error => {
+    console.error("Lỗi:", error.message);
+  });
 
 // ============================================================
 // Bài 3.3: Async/Await với error handling
@@ -86,12 +142,27 @@ function getManager(managerId) {
 // Thêm: nếu id <= 0, throw Error("Invalid user ID")
 async function getUserManager(userId) {
   // TODO
+  if (userId <= 0) {
+    throw new Error("Invalid user ID");
+  }
+
+  try {
+    const user = await getUser(userId);
+    
+    const team = await getTeam(user.teamId);
+    
+    const manager = await getManager(team.managerId);
+    return manager;
+    
+  } catch (error) {
+    throw error;
+  }
 }
 
 // Test:
-// getUserManager(1).then(m => console.log("Manager of user 1:", m.name));
-// getUserManager(-1).catch(e => console.error(e.message)); // "Invalid user ID"
-// getUserManager(99).catch(e => console.error(e.message)); // "User not found"
+getUserManager(1).then(m => console.log("Manager of user 1:", m.name));
+getUserManager(-1).catch(e => console.error(e.message)); // "Invalid user ID"
+getUserManager(99).catch(e => console.error(e.message)); // "User not found"
 
 // ============================================================
 // Bài 3.4: So sánh tuần tự vs song song
@@ -102,6 +173,9 @@ async function getUserManager(userId) {
 async function fetchSequential() {
   const start = Date.now();
   // TODO: await getUser(1), rồi getUser(2), rồi getUser(3) tuần tự
+  await getUser(1).catch(e => console.log(e.message)); 
+  await getUser(2).catch(e => console.log(e.message));
+  await getUser(3).catch(e => console.log(e.message));
   const elapsed = Date.now() - start;
   console.log(`Sequential: ${elapsed}ms`); // expect ~1500ms
 }
@@ -110,6 +184,15 @@ async function fetchSequential() {
 async function fetchParallel() {
   const start = Date.now();
   // TODO: Promise.all với 3 getUser calls
+  try {
+    await Promise.all([
+      getUser(1), 
+      getUser(2), 
+      getUser(3) 
+    ]);
+  } catch (error) {
+    console.log("Bắt lỗi Promise.all:", error.message);
+  }
   const elapsed = Date.now() - start;
   console.log(`Parallel: ${elapsed}ms`); // expect ~500ms
 }
@@ -117,3 +200,4 @@ async function fetchParallel() {
 // Chạy cả 2 và so sánh:
 // fetchSequential();
 // fetchParallel();
+fetchSequential().then(() => fetchParallel());

@@ -11,11 +11,81 @@
 // a) Function declaration
 // b) Function expression
 // c) Arrow function
+function area(...sides){
+  return sides.reduce((areaOfRectangle, n) => areaOfRectangle * n);
+}
+console.log(area(3,4));
+
+const area2 = function(...sides){
+  return sides.reduce((areaOfRectangle, n) => areaOfRectangle * n);
+}
+console.log(area2(5,4));
+
+const erea3 = (...sides) => sides.reduce((areaOfRectangle, n) => areaOfRectangle * n);
+console.log(area2(5,6));
+
+
+
+
+
+
+
+
 
 // TODO: Kiểm tra số chẵn lẻ - viết theo 3 cách
+function isOddOrEven(n) {
+  if (n % 2 === 0) {
+    return "Chẵn";
+  } else {
+    return "Lẻ";
+  }
+}
+console.log(isOddOrEven(3));
+
+const isOddOrEven2 = function(n){
+  if (n % 2 === 0) {
+    return "Chẵn";
+  } else {
+    return "Lẻ";
+  }
+}
+console.log(isOddOrEven2(4));
+
+const isOddOrEven3 = (n) => {
+  if (n % 2 === 0) {
+    return "Chẵn";
+  } else {
+    return "Lẻ";
+  }
+}
+console.log(isOddOrEven3(5));
+
+
+
+
+
+
 
 // TODO: Đảo ngược chuỗi - viết theo 3 cách
 // Gợi ý: str.split("").reverse().join("")
+function reverseString(str){
+  return str.split("").reverse().join("");
+}
+console.log(reverseString("Hduong"));
+
+const reverseString2 = function(str){
+  return str.split("").reverse().join("");
+}
+console.log(reverseString("1234456778"));
+
+const reverseString3 = (str) => str.split("").reverse().join("");
+console.log(reverseString("abc"));
+
+
+
+
+
+
 
 // ============================================================
 // Bài 2.2: Array methods
@@ -31,27 +101,35 @@ const products = [
 
 // a) Lấy danh sách tên tất cả sản phẩm (dùng map)
 // TODO:
-const allNames = null; // thay null bằng code của bạn
+const allNames = products.map(p => p.name); // thay null bằng code của bạn
 
 // b) Lọc sản phẩm còn hàng (dùng filter)
 // TODO:
-const inStockProducts = null;
+const inStockProducts = products.filter(p => p.inStock);
 
 // c) Lọc sản phẩm category "tech" VÀ còn hàng (dùng filter)
 // TODO:
-const techInStock = null;
+const techInStock = products.filter(p => p.inStock && p.category == "tech" );
 
 // d) Tính tổng giá trị tất cả sản phẩm còn hàng (dùng filter + reduce)
 // TODO:
-const totalValue = null;
+const totalValue = products
+  .filter(p => p.inStock)
+  .reduce((total, p) => total + p.price, 0);
 
 // e) Tìm sản phẩm đắt nhất (dùng reduce)
 // TODO:
-const mostExpensive = null;
+const mostExpensive = products.reduce((mostEx, p) => {
+  if (p.price > mostEx.price) {
+    return p;
+  }
+  return mostEx;
+}, products[0]);
 
 // f) Sắp xếp sản phẩm theo giá tăng dần (dùng sort - chú ý không mutate mảng gốc)
 // TODO:
-const sortedByPrice = null;
+const sortedByPrice = [...products].sort((a, b) => a.price - b.price);
+
 
 // Log tất cả kết quả để kiểm tra
 console.log("All names:", allNames);
@@ -70,8 +148,9 @@ console.log("Sorted:", sortedByPrice?.map(p => `${p.name}: ${p.price}`));
 // Log ra: "Nguyen Van A (25 tuoi) - Quan 1, HCM"
 // Dùng destructuring trong parameter của function
 
-function printUserInfo(user) {
-  // TODO: destructure và log
+
+function printUserInfo({ firstName, lastName, age, address: { city, district } }) {
+  console.log(`${lastName} ${firstName} (${age} tuoi) - ${district}, ${city}`);
 }
 
 // Test:
