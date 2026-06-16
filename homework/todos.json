@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "title": "Hoc JavaScript co ban",
+    "priority": "high",
+    "completed": true,
+    "createdAt": "2026-06-16T08:32:43.656Z"
+  },
+  {
+    "id": 2,
+    "title": "Doc tai lieu Node.js",
+    "priority": "high",
+    "completed": false,
+    "createdAt": "2026-06-16T08:32:43.874Z"
+  },
+  {
+    "id": 3,
+    "title": "Lam bai tap async/await",
+    "priority": "medium",
+    "completed": false,
+    "createdAt": "2026-06-16T08:32:44.075Z"
+  },
+  {
+    "id": 5,
+    "title": "Push code len GitHub",
+    "priority": "medium",
+    "completed": false,
+    "createdAt": "2026-06-16T08:32:44.479Z"
+  }
+]
